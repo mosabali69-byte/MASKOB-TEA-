@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "maskob-tea1",
     "public": "public",
     "ignore": [
       "firebase.json",
@@ -19,5 +20,10 @@
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
   }
 }
