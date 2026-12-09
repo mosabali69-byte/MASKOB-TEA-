@@ -1,2 +1,3 @@
 migrate/node_modules/
 *-key.json
+.firebase/
