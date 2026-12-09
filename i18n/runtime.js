@@ -113,15 +113,23 @@
   // ---- language switcher (outside the app tree, also on the login screen)
   function switcher() {
     if (document.getElementById('mi18n')) return;
-    var s = document.createElement('select');
-    s.id = 'mi18n'; s.setAttribute('data-noprint', ''); s.setAttribute('aria-label', 'Language');
-    s.title = 'Language · اللغة · زبان · ভাষা';
-    Object.keys(LANGS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = LANGS[k][0]; if (k === lang) o.selected = true; s.appendChild(o); });
-    s.onchange = function () { try { localStorage.setItem(KEY, s.value); } catch (e) { } location.reload(); };
-    document.body.appendChild(s);
+    var bar = document.createElement('div');
+    bar.id = 'mi18n'; bar.setAttribute('data-noprint', ''); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Language');
+    bar.title = 'Language · اللغة · زبان · ভাষা';
+    Object.keys(LANGS).forEach(function (k) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = LANGS[k][0]; btn.lang = k;
+      if (k === lang) { btn.className = 'on'; btn.setAttribute('aria-pressed', 'true'); }
+      btn.onclick = function () { if (k === lang) return; try { localStorage.setItem(KEY, k); } catch (e) { } location.reload(); };
+      bar.appendChild(btn);
+    });
+    document.body.appendChild(bar);
   }
   var css = document.createElement('style');
-  css.textContent = '#mi18n{position:fixed;bottom:12px;inset-inline-end:12px;z-index:2147483000;font:13px/1.2 inherit;padding:5px 8px;border:1px solid #C9DCF0;border-radius:8px;background:#fff;color:#0F4A85;box-shadow:0 2px 8px rgba(15,74,133,.12);cursor:pointer}' +
+  css.textContent = '#mi18n{position:fixed;top:8px;inset-inline-end:16px;z-index:2147483000;display:flex;gap:2px;padding:3px;border:1px solid #C9DCF0;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(15,74,133,.10)}' +
+    '#mi18n button{font:500 12px/1 "IBM Plex Sans Arabic","Noto Sans Bengali",sans-serif;padding:6px 10px;border:0;border-radius:7px;background:transparent;color:#0F4A85;cursor:pointer;white-space:nowrap}' +
+    '#mi18n button:hover{background:#E8F0F9}#mi18n button.on{background:#1860A8;color:#fff;cursor:default}' +
+    '@media (max-width:640px){#mi18n{top:auto;bottom:10px}}' +
     '@media print{#mi18n{display:none!important}}' +
     'html[lang=bn] body,html[lang=bn] input,html[lang=bn] select,html[lang=bn] button,html[lang=bn] textarea{font-family:"IBM Plex Sans Arabic","Noto Sans Bengali",sans-serif!important}' +
     'html[lang=ur] body,html[lang=ur] input,html[lang=ur] select,html[lang=ur] button,html[lang=ur] textarea{font-family:"IBM Plex Sans Arabic","Noto Naskh Arabic",sans-serif!important}';
