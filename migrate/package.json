@@ -1,0 +1,6 @@
+{
+  "name": "maskob-migrate",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}

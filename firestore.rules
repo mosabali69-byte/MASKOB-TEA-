@@ -1,0 +1,29 @@
+rules_version = '2';
+// قواعد حماية نظام مسكوب — تُرفع مع firebase deploy
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function aclPath() { return /databases/$(database)/documents/maskob/acl; }
+    function fresh() { return !exists(aclPath()); }
+    function member() { return signedIn() && !fresh() && get(aclPath()).data.uids.get(request.auth.uid, false) == true; }
+    function admin() { return signedIn() && !fresh() && get(aclPath()).data.admins.get(request.auth.uid, false) == true; }
+
+    // أسماء الدخول (بدون كلمات مرور) — تُقرأ قبل تسجيل الدخول
+    match /maskob/pub { allow read: if true; allow write: if admin() || (signedIn() && fresh()); }
+    // قائمة الحسابات المفعّلة والمديرين
+    match /maskob/acl { allow read: if member(); allow create: if signedIn() && fresh(); allow update: if admin(); }
+    // بيانات النظام: المستخدمون والأدوار والقيود للمدير فقط، والباقي لكل مستخدم مفعّل
+    match /parts/{key} {
+      allow read: if member();
+      allow write: if (signedIn() && fresh()) || (key in ['users', 'roles', 'restrict'] ? admin() : member());
+    }
+    // سجل الحركات والتعديلات اليومي — إضافة فقط، لا حذف إلا للمدير
+    match /log/{day} {
+      allow read: if member();
+      allow create, update: if member() || (signedIn() && fresh());
+      allow delete: if admin();
+    }
+    // علامة تغيير كلمة المرور — كل مستخدم لنفسه فقط
+    match /flags/{uid} { allow read: if member(); allow write: if signedIn() && request.auth.uid == uid; }
+  }
+}
